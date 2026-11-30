@@ -47,11 +47,11 @@
       "id": "tren_bcn_mad",
       "tipo": "tren",
       "titulo": "Barcelona → Madrid",
-      "descripcion": "Vie 26/2/2027, cualquier hora. Precio por persona (viajan 2).",
+      "descripcion": "Jue 25/2/2027, cualquier hora. Precio por persona (viajan 2).",
       "personas": 1,
       "origen": "barcelona",
       "destino": "madrid",
-      "fecha": "2027-02-26",
+      "fecha": "2027-02-25",
       "hora_min": null,
       "hora_max": null,
       "referencia": {
@@ -68,12 +68,12 @@
     {
       "id": "hotel_madrid",
       "tipo": "alojamiento",
-      "titulo": "Madrid: 2 noches, habitación doble (Lavapiés / Huertas / Atocha)",
-      "descripcion": "Vie 26/2 a dom 28/2. Búsqueda para 1 persona (viajan 2 en habitación doble). Zona entre Sol y Atocha: Lavapiés, Tirso de Molina, Antón Martín y Huertas.",
+      "titulo": "Madrid: 3 noches, habitación doble (Lavapiés / Huertas / Atocha)",
+      "descripcion": "Jue 25/2 a dom 28/2. Búsqueda para 1 persona (viajan 2 en habitación doble). Zona entre Sol y Atocha: Lavapiés, Tirso de Molina, Antón Martín y Huertas.",
       "personas": 1,
-      "checkin": "2027-02-26",
+      "checkin": "2027-02-25",
       "checkout": "2027-02-28",
-      "noches": 2,
+      "noches": 3,
       "referencia": {
         "valor": 33,
         "unidad": "por persona y noche (66 € la doble)"
