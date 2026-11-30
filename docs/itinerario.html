@@ -202,7 +202,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 const PLAN_BASE = { version: 2, dias: [
  { fecha: "2027-02-09", ciudad: "Mendoza", titulo: "Salida", dormir: "En el avión", traslado: "LATAM LA435 Mendoza 12:15 → Santiago, conexión LA708 → Madrid", notas: "Vuelos ya comprados.",
    lugares: [ { nombre: "Aeropuerto de Mendoza (MDZ)", lat: -32.8317, lng: -68.7929 }, { nombre: "Aeropuerto de Santiago (SCL)", lat: -33.3930, lng: -70.7858 } ] },
- { fecha: "2027-02-10", ciudad: "Valencia", titulo: "Llegada a Madrid y tren a Valencia", dormir: "Valencia, casa de mi hermana", traslado: "Llegada Madrid 9:00. Tren Madrid → Valencia después de las 12:00 (Ouigo desde Chamartín, ~2 h)", notas: "Día de llegada: tranquilo.",
+ { fecha: "2027-02-10", ciudad: "Valencia", titulo: "Llegada a Madrid y tren a Valencia", dormir: "Valencia, casa de mi hermana", traslado: "Llegada Madrid 9:00 a la T4. Cercanías C1 de la T4 a Chamartín (12 min). Ouigo 12:15 Chamartín → Valencia Joaquín Sorolla 14:09, comprado, localizador EYD85T (13 € p/p)", notas: "Día de llegada: tranquilo. El tren ya está comprado.",
    lugares: [ { nombre: "Aeropuerto Madrid-Barajas T4", lat: 40.4919, lng: -3.5930 }, { nombre: "Madrid Chamartín", lat: 40.4722, lng: -3.6806 }, { nombre: "Valencia Joaquín Sorolla", lat: 39.4604, lng: -0.3830 } ] },
  { fecha: "2027-02-11", ciudad: "Roma", titulo: "Mañana en Valencia, vuelo a Roma a la noche", dormir: "Roma, Via Principe Eugenio 10 (Esquilino), reservado", traslado: "Wizz Air W46046 Valencia 22:05 → Fiumicino 00:10. De noche: bus nocturno a Termini (6 a 7 €, ~00:30 y 01:15) o taxi tarifa fija 50 € entre 4. De Termini al alojamiento, 5 min a pie por Via Giolitti", notas: "Vuelo y alojamiento ya comprados. En Roma somos 5, solo mochila chica. Llegada al alojamiento ~1:00. El Nuovo Mercato Esquilino está a una cuadra para la compra del súper.",
    lugares: [ { nombre: "Mercado Central de Valencia", lat: 39.4737, lng: -0.3787 }, { nombre: "Aeropuerto de Valencia (VLC)", lat: 39.4893, lng: -0.4816 }, { nombre: "Roma Fiumicino (FCO)", lat: 41.8003, lng: 12.2389 }, { nombre: "Roma Termini", lat: 41.9010, lng: 12.5012 }, { nombre: "Alojamiento: Via Principe Eugenio 10", lat: 41.8943, lng: 12.5067 } ] },
@@ -258,7 +258,7 @@ const AEROLINEAS = { "wizz air": { color: "#c6007e", sigla: "W6", web: "https://
 const ESTADOS = { programado: ["Programado", "info"], horario: ["En horario", "ok"], demorado: ["Demorado", "warn"], cancelado: ["Cancelado", "bad"], volando: ["En vuelo", "ok"], aterrizo: ["Aterrizó", "ok"], desconocido: ["Sin datos", ""] };
 
 // ---------- Estado ----------
-const KEY = "itinerario_es2027_v7";
+const KEY = "itinerario_es2027_v8";
 let plan, sel = 0, modoAgregar = false;
 function cargar() {
   try { const s = localStorage.getItem(KEY); if (s) { const p = JSON.parse(s); if (p && p.dias) { if (!p.vuelos) p.vuelos = JSON.parse(JSON.stringify(VUELOS_BASE)); return p; } } } catch (e) {}
