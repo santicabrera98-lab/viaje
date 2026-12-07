@@ -226,7 +226,7 @@ const PLAN_BASE = { version: 2, dias: [
    lugares: [ { nombre: "Mercado de Colón", lat: 39.4690, lng: -0.3700 }, { nombre: "Ruzafa (noche)", lat: 39.4620, lng: -0.3740 } ] },
  { fecha: "2027-02-21", ciudad: "Valencia", titulo: "Fin de semana en Valencia", dormir: "Valencia, casa de mi hermana", traslado: "", notas: "",
    lugares: [ { nombre: "Bioparc Valencia", lat: 39.4780, lng: -0.4080 }, { nombre: "Playa del Cabanyal", lat: 39.4700, lng: -0.3230 } ] },
- { fecha: "2027-02-22", ciudad: "Barcelona", titulo: "Tren a Barcelona", dormir: "Barcelona, casa de un amigo", traslado: "Renfe Euromed 9:06 Valencia → Barcelona Sants 12:24, comprado por Omio, reserva AG3HKUSW (98,66 € los dos). Ver en el billete si sale de Joaquín Sorolla o del Nord", notas: "Tren ya comprado. Tarde en el Barri Gòtic y la Rambla.",
+ { fecha: "2027-02-22", ciudad: "Barcelona", titulo: "Tren a Barcelona", dormir: "Barcelona, casa de un amigo", traslado: "Renfe Euromed 9:06 Valencia → Barcelona Sants 12:24, comprado por Omio, reserva AG3HKUSW (98,66 € los dos, los pagó Carmela). Ver en el billete si sale de Joaquín Sorolla o del Nord", notas: "Tren ya comprado. Tarde en el Barri Gòtic y la Rambla.",
    lugares: [ { nombre: "Valencia Joaquín Sorolla", lat: 39.4604, lng: -0.3830 }, { nombre: "Barcelona Sants", lat: 41.3792, lng: 2.1400 }, { nombre: "Barri Gòtic", lat: 41.3833, lng: 2.1769 } ] },
  { fecha: "2027-02-23", ciudad: "Barcelona", titulo: "Gaudí", dormir: "Barcelona, casa de un amigo", traslado: "Metro", notas: "Sagrada Família con entrada anticipada (se agota con semanas).",
    lugares: [ { nombre: "Sagrada Família", lat: 41.4036, lng: 2.1744 }, { nombre: "Park Güell", lat: 41.4145, lng: 2.1527 } ] },
@@ -258,7 +258,7 @@ const AEROLINEAS = { "wizz air": { color: "#c6007e", sigla: "W6", web: "https://
 const ESTADOS = { programado: ["Programado", "info"], horario: ["En horario", "ok"], demorado: ["Demorado", "warn"], cancelado: ["Cancelado", "bad"], volando: ["En vuelo", "ok"], aterrizo: ["Aterrizó", "ok"], desconocido: ["Sin datos", ""] };
 
 // ---------- Estado ----------
-const KEY = "itinerario_es2027_v11";
+const KEY = "itinerario_es2027_v12";
 let plan, sel = 0, modoAgregar = false;
 function cargar() {
   try { const s = localStorage.getItem(KEY); if (s) { const p = JSON.parse(s); if (p && p.dias) { if (!p.vuelos) p.vuelos = JSON.parse(JSON.stringify(VUELOS_BASE)); return p; } } } catch (e) {}
