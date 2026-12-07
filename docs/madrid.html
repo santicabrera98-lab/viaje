@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Madrid, miércoles 10/2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+/* Layout: mapa a pantalla completa; sobre él flotan una barra superior y un panel lateral de vidrio (estilo Apple Maps). En móvil el panel es una hoja inferior. */
+:root {
+  --glass: rgba(255,255,255,.8); --glass-strong: rgba(255,255,255,.93); --glass-border: rgba(255,255,255,.6);
+  --card: #ffffff; --fill: rgba(120,120,128,.12); --fill-2: rgba(120,120,128,.2);
+  --ink: #1c1c1e; --ink-2: #6e6e73; --ink-3: #aeaeb2; --line: rgba(60,60,67,.12);
+  --blue: #007aff; --green: #34c759; --orange: #ff9500; --red: #ff3b30; --purple: #af52de;
+  --shadow: 0 10px 30px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.08);
+  --shadow-sm: 0 2px 10px rgba(0,0,0,.08);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --r: 18px; --r-sm: 12px;
+  --bg: #e5e9ee;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass: rgba(28,28,30,.78); --glass-strong: rgba(28,28,30,.93); --glass-border: rgba(255,255,255,.1);
+    --card: #2c2c2e; --fill: rgba(120,120,128,.24); --fill-2: rgba(120,120,128,.36);
+    --ink: #f5f5f7; --ink-2: #98989d; --ink-3: #636366; --line: rgba(84,84,88,.6);
+    --blue: #0a84ff; --green: #30d158; --orange: #ff9f0a; --red: #ff453a; --purple: #bf5af2;
+    --shadow: 0 10px 30px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.4); --shadow-sm: 0 2px 10px rgba(0,0,0,.35);
+    --bg: #1c1c1e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --glass: rgba(28,28,30,.78); --glass-strong: rgba(28,28,30,.93); --glass-border: rgba(255,255,255,.1);
+  --card: #2c2c2e; --fill: rgba(120,120,128,.24); --fill-2: rgba(120,120,128,.36);
+  --ink: #f5f5f7; --ink-2: #98989d; --ink-3: #636366; --line: rgba(84,84,88,.6);
+  --blue: #0a84ff; --green: #30d158; --orange: #ff9f0a; --red: #ff453a; --purple: #bf5af2;
+  --shadow: 0 10px 30px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.4); --shadow-sm: 0 2px 10px rgba(0,0,0,.35);
+  --bg: #1c1c1e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow: hidden; }
+#map { position: fixed; inset: 0; background: var(--bg); }
+.leaflet-container { font-family: var(--font); }
+.leaflet-control-zoom { border: 0 !important; border-radius: 12px !important; overflow: hidden; box-shadow: var(--shadow-sm) !important; }
+.leaflet-control-zoom a { background: var(--glass-strong) !important; color: var(--ink) !important; border: 0 !important; backdrop-filter: blur(20px); width: 36px !important; height: 36px !important; line-height: 36px !important; font-weight: 500; }
+.leaflet-top.leaflet-right { top: calc(env(safe-area-inset-top, 0px) + 76px); right: 14px; }
+.leaflet-control-attribution { background: var(--glass) !important; color: var(--ink-2) !important; backdrop-filter: blur(10px); border-radius: 8px 0 0 0; font-size: 10px; }
+.leaflet-control-attribution a { color: var(--ink-2) !important; }
+.leaflet-popup-content-wrapper { border-radius: 14px; background: var(--glass-strong); backdrop-filter: blur(20px); color: var(--ink); box-shadow: var(--shadow); }
+.leaflet-popup-tip { background: var(--glass-strong); }
+.leaflet-popup-content { margin: 10px 14px; font-size: 13px; line-height: 1.4; }
+.leaflet-popup-content b { font-size: 14px; font-weight: 600; display: block; margin-bottom: 4px; }
+.leaflet-popup-close-button { color: var(--ink-2) !important; }
+
+/* barra superior */
+.top { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 14px; right: 14px; z-index: 900; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+.top > * { pointer-events: auto; }
+.brand { display: flex; align-items: center; gap: 10px; background: var(--glass); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); border: 1px solid var(--glass-border); border-radius: 999px; padding: 8px 16px 8px 10px; box-shadow: var(--shadow-sm); }
+.brand .dot { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--purple)); display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 700; }
+.brand h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -0.01em; white-space: nowrap; }
+.brand small { display: block; font-size: 11.5px; color: var(--ink-2); font-weight: 400; }
+.sp { flex: 1; }
+.top a.back { background: var(--glass); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--glass-border); border-radius: 999px; padding: 9px 14px; color: var(--blue); text-decoration: none; font-weight: 500; font-size: 13px; box-shadow: var(--shadow-sm); }
+
+/* panel lateral */
+.panel { position: fixed; z-index: 800; top: calc(env(safe-area-inset-top, 0px) + 72px); left: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); width: 400px; max-width: calc(100vw - 28px); display: flex; flex-direction: column; background: var(--glass); backdrop-filter: blur(28px) saturate(1.6); -webkit-backdrop-filter: blur(28px) saturate(1.6); border: 1px solid var(--glass-border); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
+.panel header { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+.panel header h2 { margin: 0 0 4px; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+.panel header p { margin: 0; color: var(--ink-2); font-size: 12.5px; }
+.legend { display: flex; gap: 14px; padding: 10px 18px; border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--ink-2); flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.list { overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+.group { padding: 12px 18px 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.item { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 18px; border-top: 1px solid var(--line); cursor: pointer; }
+.item:hover, .item.on { background: var(--fill); }
+.item b { font-size: 14px; font-weight: 600; }
+.item small { color: var(--ink-2); font-size: 12px; grid-column: 1; }
+.item .t { text-align: right; font-variant-numeric: tabular-nums; grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.item .t b { font-size: 15px; display: block; }
+.item .t small { font-size: 11px; display: block; }
+.foot { padding: 10px 18px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--ink-2); }
+.pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--fill-2); color: var(--ink); margin-left: 4px; }
+
+/* marcadores */
+.mk { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; font-family: var(--font); }
+.mk.station { background: var(--blue); width: 32px; height: 32px; font-size: 12px; }
+.mk.sol { background: var(--green); width: 30px; height: 30px; }
+.mk.place { background: var(--orange); }
+.mk.near { background: var(--purple); }
+.lbl { font-family: var(--font); font-size: 11.5px; font-weight: 600; color: var(--ink); background: var(--glass-strong); padding: 2px 7px; border-radius: 8px; white-space: nowrap; box-shadow: var(--shadow-sm); }
+
+@media (max-width: 720px) {
+  .brand h1 { font-size: 14px; }
+  .leaflet-top.leaflet-right { top: calc(env(safe-area-inset-top, 0px) + 66px); }
+  .panel { left: 10px; right: 10px; width: auto; max-width: none; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); height: 46vh; border-radius: var(--r) var(--r) var(--r) var(--r); }
+  .panel header { padding: 12px 16px 10px; }
+  .legend { padding: 8px 16px; }
+}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="top">
+  <div class="brand"><div class="dot">M</div><div><h1>Madrid, miércoles 10/2</h1><small>Aterrizan 9:00 · Ouigo a Valencia 17:45 desde Chamartín</small></div></div>
+  <span class="sp"></span>
+  <a class="back" href="itinerario.html">Itinerario</a>
+</div>
+
+<aside class="panel">
+  <header>
+    <h2>¿A cuánto está cada lugar?</h2>
+    <p>Tiempos a pie aproximados desde Chamartín, donde dejan las mochilas y toman el tren. El centro queda lejos para ir caminando: Cercanías C3 o C4 hasta Sol son 12 minutos.</p>
+  </header>
+  <div class="legend">
+    <span><i style="background: var(--blue)"></i> Chamartín (tren y consigna)</span>
+    <span><i style="background: var(--green)"></i> Sol (Cercanías)</span>
+    <span><i style="background: var(--purple)"></i> Cerca de Chamartín</span>
+    <span><i style="background: var(--orange)"></i> Centro</span>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="foot">Caminando a 5 km/h con rodeo de calles. Vuelta al tren: Cercanías desde Sol a Chamartín, 12 min, cada 10 a 15 min. Estar en Chamartín a las 17:00.</div>
+</aside>
+
+<script>
+const CHAMARTIN = { nombre: "Madrid Chamartín – Clara Campoamor", lat: 40.4722, lng: -3.6806, tipo: "station", nota: "Consigna en planta baja, abre de 7 a 23. Cercanías y metro líneas 1 y 10." };
+const SOL = { nombre: "Puerta del Sol (estación Sol)", lat: 40.4169, lng: -3.7035, tipo: "sol", nota: "Cercanías C3 y C4 desde Chamartín, 12 min, unos 2 € por persona. Km 0 de España." };
+const T4 = { nombre: "Aeropuerto T4", lat: 40.4919, lng: -3.5930, tipo: "near", nota: "Cercanías C1 y C10 a Chamartín, 12 min, cada 15 a 20 min. Aterrizan a las 9:00." };
+const CERCA = [
+  { nombre: "Plaza de Castilla y Cuatro Torres", lat: 40.4660, lng: -3.6888, nota: "Las torres KIO inclinadas y los rascacielos. Solo para estirar las piernas." },
+  { nombre: "Estadio Santiago Bernabéu", lat: 40.4531, lng: -3.6883, nota: "Por fuera. El tour cuesta 35 € y lleva 2 horas, no vale para hoy." },
+  { nombre: "Nuevos Ministerios y AZCA", lat: 40.4460, lng: -3.6920, nota: "Zona de oficinas, nada para ver. Es por donde pasa el Cercanías." },
+];
+const CENTRO = [
+  { nombre: "Plaza Mayor", lat: 40.4155, lng: -3.7074, nota: "A 4 minutos de Sol. Arcos, terrazas caras, bocadillo de calamares en los alrededores." },
+  { nombre: "Mercado de San Miguel", lat: 40.4155, lng: -3.7090, nota: "Para mirar y picar algo. Comer ahí sale caro." },
+  { nombre: "Gran Vía y Callao", lat: 40.4200, lng: -3.7058, nota: "La avenida con los edificios de 1920. Terraza del Corte Inglés de Callao con vista gratis." },
+  { nombre: "Palacio Real y Almudena", lat: 40.4180, lng: -3.7143, nota: "Hoy solo por fuera: la plaza de la Armería y la catedral. Por dentro el 26/2." },
+  { nombre: "Jardines de Sabatini", lat: 40.4205, lng: -3.7135, nota: "Gratis, al lado del Palacio. Bancos para sentarse un rato." },
+  { nombre: "Templo de Debod", lat: 40.4240, lng: -3.7177, nota: "Templo egipcio en un parque con vista. Mejor al atardecer, hoy a las 15 o 16 también sirve." },
+  { nombre: "La Latina y Cava Baja", lat: 40.4128, lng: -3.7097, nota: "Menú del día de 13 a 16 € con bebida. Es el almuerzo del día." },
+  { nombre: "Museo del Prado", lat: 40.4138, lng: -3.6921, nota: "Gratis de 18 a 20, hoy no llegan. Queda para el 26/2." },
+  { nombre: "Parque del Retiro", lat: 40.4200, lng: -3.6885, nota: "Entrada por Puerta de Alcalá. Desde Chamartín, Cercanías a Recoletos 9 min y 8 min a pie." },
+];
+
+function km(a, b) {
+  const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x)) * 1.22; // rodeo de calles
+}
+const min = (d) => Math.round(d / 5 * 60);
+function fmt(m) { return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`; }
+
+const map = L.map("map", { zoomControl: true, attributionControl: true }).setView([40.44, -3.70], 12);
+L.tileLayer("https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=es", { maxZoom: 20, subdomains: ["mt0", "mt1", "mt2", "mt3"], attribution: "Mapa © Google" }).addTo(map);
+
+function icon(cls, txt) { return L.divIcon({ className: "", html: `<div class="mk ${cls}">${txt}</div>`, iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] }); }
+const markers = {};
+let line = null;
+
+function popup(p, extra) { return `<b>${p.nombre}</b>${extra || ""}${p.nota ? `<div style="color:var(--ink-2);margin-top:4px">${p.nota}</div>` : ""}`; }
+
+L.marker([CHAMARTIN.lat, CHAMARTIN.lng], { icon: icon("station", "C") }).addTo(map).bindPopup(popup(CHAMARTIN)).bindTooltip("Chamartín", { permanent: true, direction: "right", className: "lbl", offset: [16, 0] });
+L.marker([SOL.lat, SOL.lng], { icon: icon("sol", "S") }).addTo(map).bindPopup(popup(SOL, `<div>Cercanías desde Chamartín: 12 min · A pie: ${fmt(min(km(CHAMARTIN, SOL)))}</div>`)).bindTooltip("Sol", { permanent: true, direction: "right", className: "lbl", offset: [15, 0] });
+L.marker([T4.lat, T4.lng], { icon: icon("near", "T4") }).addTo(map).bindPopup(popup(T4));
+
+const list = document.getElementById("list");
+function render(titulo, arr, cls, viaSol) {
+  const g = document.createElement("div"); g.className = "group"; g.textContent = titulo; list.appendChild(g);
+  arr.map(p => ({ ...p, dCh: km(CHAMARTIN, p), dSol: km(SOL, p) }))
+     .sort((a, b) => viaSol ? a.dSol - b.dSol : a.dCh - b.dCh)
+     .forEach(p => {
+    const mCh = min(p.dCh), mSol = min(p.dSol);
+    const extra = viaSol
+      ? `<div>A pie desde Chamartín: <b style="display:inline;font-size:13px">${fmt(mCh)}</b> (${p.dCh.toFixed(1)} km)</div><div>Cercanías a Sol 12 min + a pie <b style="display:inline;font-size:13px">${fmt(mSol)}</b></div>`
+      : `<div>A pie desde Chamartín: <b style="display:inline;font-size:13px">${fmt(mCh)}</b> (${p.dCh.toFixed(1)} km)</div>`;
+    const mk = L.marker([p.lat, p.lng], { icon: icon(cls, viaSol ? fmt(mSol).replace(" min", "'") : fmt(mCh).replace(" min", "'")) }).addTo(map).bindPopup(popup(p, extra));
+    markers[p.nombre] = mk;
+    const el = document.createElement("div"); el.className = "item";
+    el.innerHTML = `<b>${p.nombre}</b><small>${viaSol ? `Tren a Sol 12 min + ${fmt(mSol)} a pie · a pie todo ${fmt(mCh)}` : `${p.dCh.toFixed(1)} km desde Chamartín`}</small><div class="t"><b>${viaSol ? fmt(12 + mSol) : fmt(mCh)}</b><small>${viaSol ? "con Cercanías" : "a pie"}</small></div>`;
+    el.onclick = () => {
+      document.querySelectorAll(".item.on").forEach(x => x.classList.remove("on")); el.classList.add("on");
+      if (line) map.removeLayer(line);
+      const from = viaSol ? SOL : CHAMARTIN;
+      line = L.polyline([[from.lat, from.lng], [p.lat, p.lng]], { color: viaSol ? "#34c759" : "#af52de", weight: 3, dashArray: "6 8", opacity: .9 }).addTo(map);
+      map.flyTo([p.lat, p.lng], 15, { duration: .8 }); mk.openPopup();
+    };
+    list.appendChild(el);
+  });
+}
+render("Cerca de Chamartín, a pie", CERCA, "near", false);
+render("Centro, con Cercanías hasta Sol", CENTRO, "place", true);
+const pts = [CHAMARTIN, SOL, ...CENTRO].map(p => [p.lat, p.lng]);
+const narrow = window.matchMedia("(max-width: 720px)").matches;
+map.fitBounds(pts, { paddingTopLeft: narrow ? [20, 80] : [440, 90], paddingBottomRight: narrow ? [20, Math.round(window.innerHeight * .48)] : [40, 30] });
+</script>
+</body>
+</html>
