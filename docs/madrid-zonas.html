@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dónde dormir en Madrid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+/* Layout: mapa a pantalla completa; sobre él flotan una barra superior y un panel lateral de vidrio (estilo Apple Maps). En móvil el panel es una hoja inferior. */
+:root {
+  --glass: rgba(255,255,255,.8); --glass-strong: rgba(255,255,255,.93); --glass-border: rgba(255,255,255,.6);
+  --card: #ffffff; --fill: rgba(120,120,128,.12); --fill-2: rgba(120,120,128,.2);
+  --ink: #1c1c1e; --ink-2: #6e6e73; --ink-3: #aeaeb2; --line: rgba(60,60,67,.12);
+  --blue: #007aff; --green: #34c759; --orange: #ff9500; --red: #ff3b30; --purple: #af52de;
+  --shadow: 0 10px 30px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.08);
+  --shadow-sm: 0 2px 10px rgba(0,0,0,.08);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --r: 18px; --r-sm: 12px;
+  --bg: #e5e9ee;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass: rgba(28,28,30,.78); --glass-strong: rgba(28,28,30,.93); --glass-border: rgba(255,255,255,.1);
+    --card: #2c2c2e; --fill: rgba(120,120,128,.24); --fill-2: rgba(120,120,128,.36);
+    --ink: #f5f5f7; --ink-2: #98989d; --ink-3: #636366; --line: rgba(84,84,88,.6);
+    --blue: #0a84ff; --green: #30d158; --orange: #ff9f0a; --red: #ff453a; --purple: #bf5af2;
+    --shadow: 0 10px 30px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.4); --shadow-sm: 0 2px 10px rgba(0,0,0,.35);
+    --bg: #1c1c1e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --glass: rgba(28,28,30,.78); --glass-strong: rgba(28,28,30,.93); --glass-border: rgba(255,255,255,.1);
+  --card: #2c2c2e; --fill: rgba(120,120,128,.24); --fill-2: rgba(120,120,128,.36);
+  --ink: #f5f5f7; --ink-2: #98989d; --ink-3: #636366; --line: rgba(84,84,88,.6);
+  --blue: #0a84ff; --green: #30d158; --orange: #ff9f0a; --red: #ff453a; --purple: #bf5af2;
+  --shadow: 0 10px 30px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.4); --shadow-sm: 0 2px 10px rgba(0,0,0,.35);
+  --bg: #1c1c1e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow: hidden; }
+#map { position: fixed; inset: 0; background: var(--bg); }
+.leaflet-container { font-family: var(--font); }
+.leaflet-control-zoom { border: 0 !important; border-radius: 12px !important; overflow: hidden; box-shadow: var(--shadow-sm) !important; }
+.leaflet-control-zoom a { background: var(--glass-strong) !important; color: var(--ink) !important; border: 0 !important; backdrop-filter: blur(20px); width: 36px !important; height: 36px !important; line-height: 36px !important; font-weight: 500; }
+.leaflet-top.leaflet-right { top: calc(env(safe-area-inset-top, 0px) + 76px); right: 14px; }
+.leaflet-control-attribution { background: var(--glass) !important; color: var(--ink-2) !important; backdrop-filter: blur(10px); border-radius: 8px 0 0 0; font-size: 10px; }
+.leaflet-control-attribution a { color: var(--ink-2) !important; }
+.leaflet-popup-content-wrapper { border-radius: 14px; background: var(--glass-strong); backdrop-filter: blur(20px); color: var(--ink); box-shadow: var(--shadow); }
+.leaflet-popup-tip { background: var(--glass-strong); }
+.leaflet-popup-content { margin: 10px 14px; font-size: 13px; line-height: 1.4; }
+.leaflet-popup-content b { font-size: 14px; font-weight: 600; display: block; margin-bottom: 4px; }
+.leaflet-popup-close-button { color: var(--ink-2) !important; }
+
+/* barra superior */
+.top { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 14px; right: 14px; z-index: 900; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+.top > * { pointer-events: auto; }
+.brand { display: flex; align-items: center; gap: 10px; background: var(--glass); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); border: 1px solid var(--glass-border); border-radius: 999px; padding: 8px 16px 8px 10px; box-shadow: var(--shadow-sm); }
+.brand .dot { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--purple)); display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 700; }
+.brand h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -0.01em; white-space: nowrap; }
+.brand small { display: block; font-size: 11.5px; color: var(--ink-2); font-weight: 400; }
+.sp { flex: 1; }
+.top a.back { background: var(--glass); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--glass-border); border-radius: 999px; padding: 9px 14px; color: var(--blue); text-decoration: none; font-weight: 500; font-size: 13px; box-shadow: var(--shadow-sm); }
+
+/* panel lateral */
+.panel { position: fixed; z-index: 800; top: calc(env(safe-area-inset-top, 0px) + 72px); left: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); width: 400px; max-width: calc(100vw - 28px); display: flex; flex-direction: column; background: var(--glass); backdrop-filter: blur(28px) saturate(1.6); -webkit-backdrop-filter: blur(28px) saturate(1.6); border: 1px solid var(--glass-border); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
+.panel header { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+.panel header h2 { margin: 0 0 4px; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+.panel header p { margin: 0; color: var(--ink-2); font-size: 12.5px; }
+.legend { display: flex; gap: 14px; padding: 10px 18px; border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--ink-2); flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.list { overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+.group { padding: 12px 18px 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.item { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 18px; border-top: 1px solid var(--line); cursor: pointer; }
+.item:hover, .item.on { background: var(--fill); }
+.item b { font-size: 14px; font-weight: 600; }
+.item small { color: var(--ink-2); font-size: 12px; grid-column: 1; }
+.item .t { text-align: right; font-variant-numeric: tabular-nums; grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.item .t b { font-size: 15px; display: block; }
+.item .t small { font-size: 11px; display: block; }
+.foot { padding: 10px 18px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--ink-2); }
+.pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--fill-2); color: var(--ink); margin-left: 4px; }
+
+/* marcadores */
+.mk { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; font-family: var(--font); }
+.mk.station { background: var(--blue); width: 32px; height: 32px; font-size: 12px; }
+.mk.sol { background: var(--green); width: 30px; height: 30px; }
+.mk.place { background: var(--orange); }
+.mk.near { background: var(--purple); }
+.lbl { font-family: var(--font); font-size: 11.5px; font-weight: 600; color: var(--ink); background: var(--glass-strong); padding: 2px 7px; border-radius: 8px; white-space: nowrap; box-shadow: var(--shadow-sm); }
+
+@media (max-width: 720px) {
+  .brand h1 { font-size: 14px; }
+  .leaflet-top.leaflet-right { top: calc(env(safe-area-inset-top, 0px) + 66px); }
+  .panel { left: 10px; right: 10px; width: auto; max-width: none; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); height: 46vh; border-radius: var(--r) var(--r) var(--r) var(--r); }
+  .panel header { padding: 12px 16px 10px; }
+  .legend { padding: 8px 16px; }
+}
+
+.zona { display: grid; grid-template-columns: 14px 1fr; gap: 10px; padding: 10px 18px; border-top: 1px solid var(--line); cursor: pointer; align-items: start; }
+.zona:hover, .zona.on { background: var(--fill); }
+.zona i { width: 14px; height: 14px; border-radius: 4px; margin-top: 3px; }
+.zona b { font-size: 14px; font-weight: 600; display: block; }
+.zona small { color: var(--ink-2); font-size: 12px; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.tabla th, .tabla td { padding: 6px 0; text-align: left; border-top: 1px solid var(--line); vertical-align: top; }
+.tabla th { font-weight: 600; color: var(--ink-2); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; border: 0; }
+.tabla td:last-child, .tabla th:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 12px; }
+.tabla tr.ok td { color: var(--green); font-weight: 600; }
+.bloque { padding: 10px 18px 12px; border-top: 1px solid var(--line); }
+.bloque h3 { margin: 4px 0 6px; font-size: 13px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="top">
+  <div class="brand"><div class="dot">M</div><div><h1>Dónde dormir en Madrid</h1><small>Jue 25 a dom 28/2 · 3 noches · 2 personas</small></div></div>
+  <span class="sp"></span>
+  <a class="back" href="itinerario.html">Itinerario</a>
+</div>
+
+<aside class="panel">
+  <header>
+    <h2>Zonas para buscar</h2>
+    <p>Verde: entre Atocha y Sol, todo a pie y con el Cercanías para Toledo y el aeropuerto. Rojo: lejos o caro. Ámbar: lindo para salir pero te aleja 25 min de todo.</p>
+  </header>
+  <div class="list" id="list"></div>
+  <div class="bloque">
+    <h3>Cuánto sale, las 3 noches para los dos</h3>
+    <table class="tabla">
+      <tr><th>Opción</th><th>Total</th></tr>
+      <tr class="ok"><td>Presupuesto cargado (100 € p/p)</td><td>200 €</td></tr>
+      <tr><td>Hostel, doble privada (The Central House, 32 € p/p y noche)</td><td>~192 €</td></tr>
+      <tr><td>Airbnb, habitación privada en piso compartido (35 a 50 € la noche más comisión)</td><td>120 a 175 €</td></tr>
+      <tr><td>Airbnb, departamento entero en zona verde (90 a 120 € la noche más comisión)</td><td>310 a 410 €</td></tr>
+    </table>
+  </div>
+  <div class="foot">Precios de referencia de diciembre; en febrero suben un poco. Buscá anuncios con número de registro turístico.</div>
+</aside>
+
+<script>
+const ZONAS = [
+  { n: "Lavapiés y Antón Martín", c: "verde", d: "Lo más barato del centro. Reina Sofía a 5 min, Atocha a 10, el Rastro arranca acá.", p: [[40.4138,-3.7062],[40.4140,-3.6990],[40.4085,-3.6965],[40.4050,-3.7035],[40.4080,-3.7090]] },
+  { n: "Barrio de las Letras y Huertas", c: "verde", d: "Más tranquilo y más lindo, algo más caro. Entre Antón Martín y el Paseo del Prado, a 8 min del Prado.", p: [[40.4168,-3.7035],[40.4165,-3.6935],[40.4128,-3.6940],[40.4125,-3.7035]] },
+  { n: "Tirso de Molina y La Latina", c: "verde", d: "Barrio del tapeo del domingo. Un poco más lejos de Atocha, 15 min a pie.", p: [[40.4168,-3.7062],[40.4138,-3.7062],[40.4080,-3.7090],[40.4090,-3.7150],[40.4150,-3.7150],[40.4160,-3.7100]] },
+  { n: "Malasaña y Chueca", c: "ambar", d: "Para salir de noche es lo mejor, pero quedan a 25 min a pie de Atocha y de los museos.", p: [[40.4290,-3.7100],[40.4290,-3.6935],[40.4218,-3.6950],[40.4218,-3.7085]] },
+  { n: "Salamanca", c: "rojo", d: "El barrio caro. Lindo de día, lejos de todo lo que van a hacer.", p: [[40.4330,-3.6900],[40.4360,-3.6700],[40.4215,-3.6700],[40.4215,-3.6880]] },
+  { n: "Chamberí", c: "rojo", d: "Residencial y caro, sin nada del itinerario cerca.", p: [[40.4410,-3.7110],[40.4430,-3.6940],[40.4295,-3.6935],[40.4295,-3.7100]] },
+  { n: "Argüelles y Moncloa", c: "rojo", d: "Zona universitaria, 30 min a pie del centro.", p: [[40.4370,-3.7240],[40.4310,-3.7110],[40.4225,-3.7130],[40.4245,-3.7270]] },
+  { n: "Tetuán y Chamartín", c: "rojo", d: "Cerca de la estación de tren, pero lejos de todo lo demás. No vale la pena.", p: [[40.4760,-3.7010],[40.4770,-3.6750],[40.4440,-3.6800],[40.4440,-3.7060]] },
+  { n: "Sur del río: Carabanchel y Usera", c: "rojo", d: "Barato pero necesitan metro para todo.", p: [[40.4020,-3.7320],[40.3990,-3.6900],[40.3850,-3.6900],[40.3850,-3.7360]] },
+  { n: "Vallecas y Pacífico", c: "rojo", d: "Lejos del centro a pie, aunque Pacífico queda cerca del Retiro.", p: [[40.4040,-3.6840],[40.4060,-3.6580],[40.3880,-3.6580],[40.3920,-3.6860]] },
+];
+const COLOR = { verde: "#34c759", ambar: "#ff9500", rojo: "#ff3b30" };
+const PUNTOS = [
+  { n: "Atocha (Cercanías, Toledo, aeropuerto)", lat: 40.4065, lng: -3.6895, t: "station", txt: "A" },
+  { n: "Puerta del Sol", lat: 40.4169, lng: -3.7035, t: "sol", txt: "S" },
+  { n: "Museo Reina Sofía", lat: 40.4080, lng: -3.6945, t: "place", txt: "R" },
+  { n: "Museo del Prado", lat: 40.4138, lng: -3.6921, t: "place", txt: "P" },
+  { n: "El Rastro (domingo)", lat: 40.4090, lng: -3.7075, t: "place", txt: "◎" },
+  { n: "Plaza Mayor", lat: 40.4155, lng: -3.7074, t: "place", txt: "PM" },
+];
+
+const map = L.map("map", { zoomControl: true }).setView([40.42, -3.70], 13);
+L.tileLayer("https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=es", { maxZoom: 20, subdomains: ["mt0", "mt1", "mt2", "mt3"], attribution: "Mapa © Google" }).addTo(map);
+function icon(cls, txt) { return L.divIcon({ className: "", html: `<div class="mk ${cls}">${txt}</div>`, iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] }); }
+PUNTOS.forEach(p => L.marker([p.lat, p.lng], { icon: icon(p.t, p.txt) }).addTo(map).bindPopup(`<b>${p.n}</b>`));
+
+const list = document.getElementById("list");
+const capas = [];
+ZONAS.forEach((z, i) => {
+  const poly = L.polygon(z.p, { color: COLOR[z.c], weight: 2, fillColor: COLOR[z.c], fillOpacity: z.c === "verde" ? .32 : .18 }).addTo(map).bindPopup(`<b>${z.n}</b><div style="color:var(--ink-2)">${z.d}</div>`);
+  capas.push(poly);
+  const el = document.createElement("div"); el.className = "zona";
+  el.innerHTML = `<i style="background:${COLOR[z.c]}"></i><div><b>${z.n}</b><small>${z.d}</small></div>`;
+  el.onclick = () => { document.querySelectorAll(".zona.on").forEach(x => x.classList.remove("on")); el.classList.add("on"); map.flyToBounds(poly.getBounds(), { padding: [60, 60], duration: .7 }); poly.openPopup(); };
+  list.appendChild(el);
+});
+const narrow = window.matchMedia("(max-width: 720px)").matches;
+map.fitBounds([[40.400, -3.725], [40.432, -3.680]], { paddingTopLeft: narrow ? [10, 80] : [440, 90], paddingBottomRight: narrow ? [10, Math.round(window.innerHeight * .48)] : [30, 30] });
+</script>
+</body>
+</html>
