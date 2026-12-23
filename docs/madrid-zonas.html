@@ -107,6 +107,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font); font-
 .zona i { width: 14px; height: 14px; border-radius: 4px; margin-top: 3px; }
 .zona b { font-size: 14px; font-weight: 600; display: block; }
 .zona small { color: var(--ink-2); font-size: 12px; }
+.links a { display: block; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; text-decoration: none; color: #0a84ff; }
 .tabla { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .tabla th, .tabla td { padding: 6px 0; text-align: left; border-top: 1px solid var(--line); vertical-align: top; }
 .tabla th { font-weight: 600; color: var(--ink-2); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; border: 0; }
@@ -134,14 +135,19 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font); font-
   <div class="bloque">
     <h3>Cuánto sale, las 3 noches para los dos</h3>
     <table class="tabla">
-      <tr><th>Opción</th><th>Total</th></tr>
-      <tr class="ok"><td>Presupuesto cargado (100 € p/p)</td><td>200 €</td></tr>
-      <tr><td>Hostel, doble privada (The Central House, 32 € p/p y noche)</td><td>~192 €</td></tr>
-      <tr><td>Airbnb, habitación privada en piso compartido (35 a 50 € la noche más comisión)</td><td>120 a 175 €</td></tr>
-      <tr><td>Airbnb, departamento entero en zona verde (90 a 120 € la noche más comisión)</td><td>310 a 410 €</td></tr>
+      <tr><th>Rango</th><th>Total (por noche)</th></tr>
+      <tr class="ok"><td>Barato: habitación privada en piso compartido (Airbnb) o dormitorio compartido en hostel</td><td>hasta 200 € (65 €)</td></tr>
+      <tr><td>Aceptable: habitación privada con baño propio o mejor ubicada</td><td>200 a 260 € (85 €)</td></tr>
+      <tr><td>Caro: hostal u hotel de verdad, o doble privada en hostel. Fuera de presupuesto</td><td>más de 260 €</td></tr>
     </table>
+    <h3>Dónde buscar</h3>
+    <p class="links">
+      <a href="https://www.airbnb.es/s/Madrid--Espa%C3%B1a/homes?checkin=2027-02-25&checkout=2027-02-28&adults=2&room_types%5B%5D=Private%20room&price_max=90&ne_lat=40.4300&ne_lng=-3.6880&sw_lat=40.4040&sw_lng=-3.7200&search_by_map=true" target="_blank">Airbnb, habitación privada, solo la zona verde</a>
+      <a href="https://www.booking.com/searchresults.es.html?ss=Lavapi%C3%A9s%2C+Madrid&checkin=2027-02-25&checkout=2027-02-28&group_adults=2&no_rooms=1&nflt=privacy_type%3D3%3Bfc%3D2&order=price" target="_blank">Booking, habitación privada, cancelación gratis, más barato primero</a>
+      <a href="https://www.airbnb.es/rooms/1012326635149414604?check_in=2027-02-25&check_out=2027-02-28&adults=2" target="_blank">El candidato de 180 €: habitación a 15 min de Atocha</a>
+    </p>
   </div>
-  <div class="foot">Precios de referencia de diciembre; en febrero suben un poco. Buscá anuncios con número de registro turístico.</div>
+  <div class="foot">Precios del 23/12 para el 25 al 28/2. Los hoteles de los videos de YouTube salen 340 a 500 €: fuera de presupuesto. Buscá anuncios con número de registro turístico.</div>
 </aside>
 
 <script>
@@ -149,6 +155,7 @@ const ZONAS = [
   { n: "Lavapiés y Antón Martín", c: "verde", d: "Lo más barato del centro. Reina Sofía a 5 min, Atocha a 10, el Rastro arranca acá.", p: [[40.4138,-3.7062],[40.4140,-3.6990],[40.4085,-3.6965],[40.4050,-3.7035],[40.4080,-3.7090]] },
   { n: "Barrio de las Letras y Huertas", c: "verde", d: "Más tranquilo y más lindo, algo más caro. Entre Antón Martín y el Paseo del Prado, a 8 min del Prado.", p: [[40.4168,-3.7035],[40.4165,-3.6935],[40.4128,-3.6940],[40.4125,-3.7035]] },
   { n: "Tirso de Molina y La Latina", c: "verde", d: "Barrio del tapeo del domingo. Un poco más lejos de Atocha, 15 min a pie.", p: [[40.4168,-3.7062],[40.4138,-3.7062],[40.4080,-3.7090],[40.4090,-3.7150],[40.4150,-3.7150],[40.4160,-3.7100]] },
+  { n: "Sol, Ópera y Austrias", c: "verde", d: "El centro de todo. A 20 min a pie de Atocha, pero con Cercanías en Sol. Acá están los hostels Sungate y TOC.", p: [[40.4210,-3.7150],[40.4215,-3.7035],[40.4168,-3.7035],[40.4160,-3.7100],[40.4170,-3.7160]] },
   { n: "Malasaña y Chueca", c: "ambar", d: "Para salir de noche es lo mejor, pero quedan a 25 min a pie de Atocha y de los museos.", p: [[40.4290,-3.7100],[40.4290,-3.6935],[40.4218,-3.6950],[40.4218,-3.7085]] },
   { n: "Salamanca", c: "rojo", d: "El barrio caro. Lindo de día, lejos de todo lo que van a hacer.", p: [[40.4330,-3.6900],[40.4360,-3.6700],[40.4215,-3.6700],[40.4215,-3.6880]] },
   { n: "Chamberí", c: "rojo", d: "Residencial y caro, sin nada del itinerario cerca.", p: [[40.4410,-3.7110],[40.4430,-3.6940],[40.4295,-3.6935],[40.4295,-3.7100]] },
@@ -165,6 +172,9 @@ const PUNTOS = [
   { n: "Museo del Prado", lat: 40.4138, lng: -3.6921, t: "place", txt: "P" },
   { n: "El Rastro (domingo)", lat: 40.4090, lng: -3.7075, t: "place", txt: "◎" },
   { n: "Plaza Mayor", lat: 40.4155, lng: -3.7074, t: "place", txt: "PM" },
+  { n: "Airbnb candidato, habitación privada, 180 € las 3 noches", lat: 40.4015, lng: -3.6990, t: "sol", txt: "€" },
+  { n: "Onefam Sungate Hostel, dormitorio, 171 € con desayuno y cena", lat: 40.4190, lng: -3.7055, t: "sol", txt: "€" },
+  { n: "Way Hostel, dormitorio, 144 €", lat: 40.4130, lng: -3.7035, t: "sol", txt: "€" },
 ];
 
 const map = L.map("map", { zoomControl: true }).setView([40.42, -3.70], 13);
