@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ropa en Madrid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+/* Layout: mapa a pantalla completa; sobre él flotan una barra superior y un panel lateral de vidrio (estilo Apple Maps). En móvil el panel es una hoja inferior. */
+:root {
+  --glass: rgba(255,255,255,.8); --glass-strong: rgba(255,255,255,.93); --glass-border: rgba(255,255,255,.6);
+  --card: #ffffff; --fill: rgba(120,120,128,.12); --fill-2: rgba(120,120,128,.2);
+  --ink: #1c1c1e; --ink-2: #6e6e73; --ink-3: #aeaeb2; --line: rgba(60,60,67,.12);
+  --blue: #007aff; --green: #34c759; --orange: #ff9500; --red: #ff3b30; --purple: #af52de;
+  --shadow: 0 10px 30px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.08);
+  --shadow-sm: 0 2px 10px rgba(0,0,0,.08);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --r: 18px; --r-sm: 12px;
+  --bg: #e5e9ee;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass: rgba(28,28,30,.78); --glass-strong: rgba(28,28,30,.93); --glass-border: rgba(255,255,255,.1);
+    --card: #2c2c2e; --fill: rgba(120,120,128,.24); --fill-2: rgba(120,120,128,.36);
+    --ink: #f5f5f7; --ink-2: #98989d; --ink-3: #636366; --line: rgba(84,84,88,.6);
+    --blue: #0a84ff; --green: #30d158; --orange: #ff9f0a; --red: #ff453a; --purple: #bf5af2;
+    --shadow: 0 10px 30px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.4); --shadow-sm: 0 2px 10px rgba(0,0,0,.35);
+    --bg: #1c1c1e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --glass: rgba(28,28,30,.78); --glass-strong: rgba(28,28,30,.93); --glass-border: rgba(255,255,255,.1);
+  --card: #2c2c2e; --fill: rgba(120,120,128,.24); --fill-2: rgba(120,120,128,.36);
+  --ink: #f5f5f7; --ink-2: #98989d; --ink-3: #636366; --line: rgba(84,84,88,.6);
+  --blue: #0a84ff; --green: #30d158; --orange: #ff9f0a; --red: #ff453a; --purple: #bf5af2;
+  --shadow: 0 10px 30px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.4); --shadow-sm: 0 2px 10px rgba(0,0,0,.35);
+  --bg: #1c1c1e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow: hidden; }
+#map { position: fixed; inset: 0; background: var(--bg); }
+.leaflet-container { font-family: var(--font); }
+.leaflet-control-zoom { border: 0 !important; border-radius: 12px !important; overflow: hidden; box-shadow: var(--shadow-sm) !important; }
+.leaflet-control-zoom a { background: var(--glass-strong) !important; color: var(--ink) !important; border: 0 !important; backdrop-filter: blur(20px); width: 36px !important; height: 36px !important; line-height: 36px !important; font-weight: 500; }
+.leaflet-top.leaflet-right { top: calc(env(safe-area-inset-top, 0px) + 76px); right: 14px; }
+.leaflet-control-attribution { background: var(--glass) !important; color: var(--ink-2) !important; backdrop-filter: blur(10px); border-radius: 8px 0 0 0; font-size: 10px; }
+.leaflet-control-attribution a { color: var(--ink-2) !important; }
+.leaflet-popup-content-wrapper { border-radius: 14px; background: var(--glass-strong); backdrop-filter: blur(20px); color: var(--ink); box-shadow: var(--shadow); }
+.leaflet-popup-tip { background: var(--glass-strong); }
+.leaflet-popup-content { margin: 10px 14px; font-size: 13px; line-height: 1.4; }
+.leaflet-popup-content b { font-size: 14px; font-weight: 600; display: block; margin-bottom: 4px; }
+.leaflet-popup-close-button { color: var(--ink-2) !important; }
+
+/* barra superior */
+.top { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 14px; right: 14px; z-index: 900; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+.top > * { pointer-events: auto; }
+.brand { display: flex; align-items: center; gap: 10px; background: var(--glass); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); border: 1px solid var(--glass-border); border-radius: 999px; padding: 8px 16px 8px 10px; box-shadow: var(--shadow-sm); }
+.brand .dot { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--purple)); display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 700; }
+.brand h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -0.01em; white-space: nowrap; }
+.brand small { display: block; font-size: 11.5px; color: var(--ink-2); font-weight: 400; }
+.sp { flex: 1; }
+.top a.back { background: var(--glass); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--glass-border); border-radius: 999px; padding: 9px 14px; color: var(--blue); text-decoration: none; font-weight: 500; font-size: 13px; box-shadow: var(--shadow-sm); }
+
+/* panel lateral */
+.panel { position: fixed; z-index: 800; top: calc(env(safe-area-inset-top, 0px) + 72px); left: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); width: 400px; max-width: calc(100vw - 28px); display: flex; flex-direction: column; background: var(--glass); backdrop-filter: blur(28px) saturate(1.6); -webkit-backdrop-filter: blur(28px) saturate(1.6); border: 1px solid var(--glass-border); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
+.panel header { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+.panel header h2 { margin: 0 0 4px; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+.panel header p { margin: 0; color: var(--ink-2); font-size: 12.5px; }
+.legend { display: flex; gap: 14px; padding: 10px 18px; border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--ink-2); flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.list { overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+.group { padding: 12px 18px 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.item { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 18px; border-top: 1px solid var(--line); cursor: pointer; }
+.item:hover, .item.on { background: var(--fill); }
+.item b { font-size: 14px; font-weight: 600; }
+.item small { color: var(--ink-2); font-size: 12px; grid-column: 1; }
+.item .t { text-align: right; font-variant-numeric: tabular-nums; grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.item .t b { font-size: 15px; display: block; }
+.item .t small { font-size: 11px; display: block; }
+.foot { padding: 10px 18px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--ink-2); }
+.pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--fill-2); color: var(--ink); margin-left: 4px; }
+
+/* marcadores */
+.mk { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; font-family: var(--font); }
+.mk.station { background: var(--blue); width: 32px; height: 32px; font-size: 12px; }
+.mk.sol { background: var(--green); width: 30px; height: 30px; }
+.mk.place { background: var(--orange); }
+.mk.near { background: var(--purple); }
+.lbl { font-family: var(--font); font-size: 11.5px; font-weight: 600; color: var(--ink); background: var(--glass-strong); padding: 2px 7px; border-radius: 8px; white-space: nowrap; box-shadow: var(--shadow-sm); }
+
+@media (max-width: 720px) {
+  .brand h1 { font-size: 14px; }
+  .leaflet-top.leaflet-right { top: calc(env(safe-area-inset-top, 0px) + 66px); }
+  .panel { left: 10px; right: 10px; width: auto; max-width: none; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); height: 46vh; border-radius: var(--r) var(--r) var(--r) var(--r); }
+  .panel header { padding: 12px 16px 10px; }
+  .legend { padding: 8px 16px; }
+}
+
+.zona { display: grid; grid-template-columns: 14px 1fr; gap: 10px; padding: 10px 18px; border-top: 1px solid var(--line); cursor: pointer; align-items: start; }
+.zona:hover, .zona.on { background: var(--fill); }
+.zona i { width: 14px; height: 14px; border-radius: 4px; margin-top: 3px; }
+.zona b { font-size: 14px; font-weight: 600; display: block; }
+.zona small { color: var(--ink-2); font-size: 12px; }
+.links a { display: block; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; text-decoration: none; color: #0a84ff; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.tabla th, .tabla td { padding: 6px 0; text-align: left; border-top: 1px solid var(--line); vertical-align: top; }
+.tabla th { font-weight: 600; color: var(--ink-2); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; border: 0; }
+.tabla td:last-child, .tabla th:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 12px; }
+.tabla tr.ok td { color: var(--green); font-weight: 600; }
+.bloque { padding: 10px 18px 12px; border-top: 1px solid var(--line); }
+.bloque h3 { margin: 4px 0 6px; font-size: 13px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="top">
+  <div class="brand"><div class="dot">R</div><div><h1>Ropa en Madrid</h1><small>Preciados y Gran Vía, a pie</small></div></div>
+  <div class="sp"></div>
+  <a class="back" href="itinerario.html">Itinerario</a>
+</div>
+
+<aside class="panel">
+  <header>
+    <h2>Dónde comprar</h2>
+    <p>Verde: las más elegidas por argentinos en Europa, según iProfesional. Naranja: otras de paso. La línea es el recorrido.</p>
+  </header>
+  <div class="list" id="list"></div>
+  <div class="foot">Ubicaciones de OpenStreetMap. Las tiendas de esta zona se mudan seguido: confirmá en Google Maps antes de ir.</div>
+</aside>
+
+<script>
+// Orden = recorrido a pie: Sol, Preciados, Callao, Gran Vía hacia el este, Fuencarral.
+const TIENDAS = [
+  { n: "Lefties", d: "Carretas 10. La marca más barata del grupo Zara", lat: 40.41555, lng: -3.70333, g: "Sol y Preciados" },
+  { n: "Mango", d: "Preciados 10", lat: 40.41775, lng: -3.70436, top: 1, g: "Sol y Preciados" },
+  { n: "Stradivarius", d: "Preciados", lat: 40.41800, lng: -3.70453, g: "Sol y Preciados" },
+  { n: "Zara", d: "Preciados 18", lat: 40.41846, lng: -3.70465, top: 1, g: "Sol y Preciados" },
+  { n: "Bershka", d: "Preciados 13", lat: 40.41867, lng: -3.70519, g: "Sol y Preciados" },
+  { n: "Uniqlo", d: "Gran Vía 37", lat: 40.42008, lng: -3.70504, g: "Gran Vía" },
+  { n: "Zara", d: "Gran Vía 34", lat: 40.42036, lng: -3.70414, top: 1, g: "Gran Vía" },
+  { n: "Primark, Pull&Bear y H&M", d: "Gran Vía 32. Los tres locales pegados", lat: 40.42031, lng: -3.70345, top: 1, g: "Gran Vía" },
+  { n: "Stradivarius", d: "Gran Vía 30", lat: 40.42025, lng: -3.70264, g: "Gran Vía" },
+  { n: "Bershka", d: "Gran Vía 25", lat: 40.41987, lng: -3.70208, g: "Gran Vía" },
+  { n: "Adidas", d: "Gran Vía 21", lat: 40.41976, lng: -3.70136, g: "Gran Vía" },
+  { n: "Foot Locker", d: "Fuencarral 4", lat: 40.42036, lng: -3.70146, g: "Fuencarral" },
+  { n: "Decathlon", d: "Fuencarral 45", lat: 40.42339, lng: -3.70100, g: "Fuencarral" },
+];
+const map = L.map("map", { zoomControl: false }).setView([40.4192, -3.7035], 17);
+L.control.zoom({ position: "topright" }).addTo(map);
+L.tileLayer("https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=es", { maxZoom: 20, subdomains: ["mt0", "mt1", "mt2", "mt3"], attribution: "Mapa © Google · Tiendas © OpenStreetMap" }).addTo(map);
+L.polyline([[40.41555,-3.70333],[40.4169,-3.7037],[40.41775,-3.70436],[40.41867,-3.70500],[40.4198,-3.7057],[40.42022,-3.70504],[40.42022,-3.70345],[40.42005,-3.7022],[40.41985,-3.70136],[40.42036,-3.70146],[40.42339,-3.70100]], { color: "#007aff", weight: 4, opacity: .45, dashArray: "2 9", lineCap: "round" }).addTo(map);
+const list = document.getElementById("list");
+let grupo = "";
+TIENDAS.forEach((t, i) => {
+  const m = L.marker([t.lat, t.lng], { icon: L.divIcon({ className: "", html: `<div class="mk ${t.top ? "sol" : "place"}">${i + 1}</div>`, iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] }), zIndexOffset: t.top ? 500 : 0 }).addTo(map)
+    .bindPopup(`<b>${t.n}</b>${t.d}<br><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.n.split(",")[0] + " " + t.d.split(". ")[0] + " Madrid")}">Abrir en Google Maps</a>`);
+  if (t.g !== grupo) { grupo = t.g; const h = document.createElement("div"); h.className = "group"; h.textContent = grupo; list.appendChild(h); }
+  const el = document.createElement("div"); el.className = "zona";
+  el.innerHTML = `<i style="background:${t.top ? "#34c759" : "#ff9500"}"></i><div><b>${i + 1}. ${t.n}</b><small>${t.d}</small></div>`;
+  el.onclick = () => { document.querySelectorAll(".zona.on").forEach(x => x.classList.remove("on")); el.classList.add("on"); map.setView([t.lat, t.lng], 18); m.openPopup(); };
+  list.appendChild(el);
+});
+const narrow = window.matchMedia("(max-width: 720px)").matches;
+map.fitBounds(L.latLngBounds(TIENDAS.filter(t => t.n !== "Decathlon").map(t => [t.lat, t.lng])), { paddingTopLeft: narrow ? [20, 80] : [440, 60], paddingBottomRight: narrow ? [20, Math.round(window.innerHeight * .5)] : [70, 40] });
+</script>
+</body>
+</html>
