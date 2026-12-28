@@ -75,7 +75,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font); font-
 .lista { overflow-y: auto; padding: 4px 10px 14px; display: flex; flex-direction: column; gap: 8px; min-height: 0; overscroll-behavior: contain; }
 .lista::-webkit-scrollbar { width: 6px; } .lista::-webkit-scrollbar-thumb { background: var(--fill-2); border-radius: 3px; }
 @media (max-width: 760px) {
-  .top { gap: 6px; } .brand small { display: none; } .seg button, .seg label { padding: 6px 9px; font-size: 12px; }
+  .top { gap: 6px; } .brand small { display: none; } .seg button, .seg label { padding: 6px 9px; font-size: 12px; } .seg { min-width: 0; overflow-x: auto; scrollbar-width: none; } .seg::-webkit-scrollbar { display: none; } .seg > * { flex: none; } .top .sp { display: none; } .brand h1 { font-size: 13px; }
   .panel { top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-width: 100%; height: 52vh; border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
   .panel::before { content: ""; width: 36px; height: 5px; border-radius: 3px; background: var(--fill-2); margin: 8px auto 0; }
   .leaflet-top.leaflet-right { top: calc(env(safe-area-inset-top, 0px) + 66px); }
@@ -184,11 +184,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   <div class="brand"><div class="dot">21</div><h1>España y Roma · feb 2027<small>21 días · todo se guarda en este navegador</small></h1></div>
   <span class="sp"></span>
   <div class="seg">
+    <a href="madrid-recorrido.html" style="font-size:12.5px;font-weight:500;padding:6px 12px;border-radius:999px;color:var(--blue);text-decoration:none">Madrid</a>
     <button id="verTodo">Todo el viaje</button>
     <button id="exportar">Exportar</button>
     <label for="importar">Importar</label><input type="file" id="importar" accept="application/json" hidden>
     <button id="reset" class="danger">Restablecer</button>
-    <a href="madrid-recorrido.html" style="font-size:12.5px;font-weight:500;padding:6px 12px;border-radius:999px;color:var(--blue);text-decoration:none">Madrid</a>
     <a href="index.html" style="font-size:12.5px;font-weight:500;padding:6px 12px;border-radius:999px;color:var(--blue);text-decoration:none">Precios</a>
   </div>
 </div>
